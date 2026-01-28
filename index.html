@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Digital Solution</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+      color: #fff;
+    }
+
+    .center {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 20px;
+    }
+
+    .container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit,minmax(280px,1fr));
+      gap: 20px;
+      padding: 20px;
+    }
+
+    .glass {
+      background: rgba(255,255,255,0.12);
+      backdrop-filter: blur(15px);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+    }
+
+    .locked {
+      opacity: 0.55;
+    }
+
+    h2, h3 {
+      margin-top: 0;
+    }
+
+    .tag {
+      font-size: 12px;
+      opacity: 0.7;
+      margin-top: -10px;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px;
+      margin: 10px 0;
+      border-radius: 10px;
+      border: none;
+      outline: none;
+      font-size: 15px;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      background: #00c6ff;
+      border: none;
+      border-radius: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 15px;
+    }
+
+    button:hover {
+      background: #0072ff;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    pre {
+      background: rgba(0,0,0,0.3);
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      white-space: pre-wrap;
+      overflow-x: auto;
+      margin-top: 10px;
+    }
+
+    .contact-link {
+      display: inline-block;
+      margin-top: 10px;
+      color: #00c6ff;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .contact-link:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 768px) {
+      nav h3 { font-size: 16px; }
+      .container { grid-template-columns: 1fr; padding: 12px; }
+      .glass { padding: 16px; }
+    }
+
+    #dashboard { display: none; }
+  </style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login" class="center">
+  <div class="glass" style="max-width:360px;width:100%">
+    <h2>Digital Solution</h2>
+    <p class="tag">mst web name</p>
+
+    <input type="email" id="email" placeholder="Email">
+    <input type="password" id="password" placeholder="Password">
+
+    <button onclick="login()">Login</button>
+    <p id="msg"></p>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard">
+  <nav>
+    <h3>Digital Solution</h3>
+    <button style="width:auto" onclick="logout()">Logout</button>
+  </nav>
+
+  <div class="container">
+
+    <!-- Aadhaar OPEN -->
+    <div class="glass">
+      <h3>Aadhaar Lookup</h3>
+      <input id="aadhaar" placeholder="Enter Aadhaar Number">
+      <button onclick="aadhaarLookup()">Search</button>
+      <pre id="aadhaarResult"></pre>
+    </div>
+
+    <!-- Number LOCKED -->
+    <div class="glass locked">
+      <h3>Number Lookup 🔒</h3>
+      <p>Use after payment – contact developer</p>
+      <a href="https://ashishbatham.in" target="_blank" class="contact-link">
+        Contact to Developer
+      </a>
+    </div>
+
+    <!-- Vehicle LOCKED -->
+    <div class="glass locked">
+      <h3>Vehicle Lookup 🔒</h3>
+      <p>Use after payment – contact developer</p>
+      <a href="https://ashishbatham.in" target="_blank" class="contact-link">
+        Contact to Developer
+      </a>
+    </div>
+
+  </div>
+</div>
+
+<!-- FIREBASE + JS -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+  import {
+    getAuth,
+    signInWithEmailAndPassword,
+    onAuthStateChanged,
+    signOut
+  } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyB1l3rttd2rHJ7xVR7v6MIy7WnqmBaCLfI",
+    authDomain: "osin-2518a.firebaseapp.com",
+    projectId: "osin-2518a",
+    storageBucket: "osin-2518a.firebasestorage.app",
+    messagingSenderId: "714210151005",
+    appId: "1:714210151005:web:b3b39aa2ed0b232d5d1bb4"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+
+  window.login = function () {
+    msg.innerText = "Checking...";
+    signInWithEmailAndPassword(auth, email.value, password.value)
+      .then(() => {
+        login.style.display = "none";
+        dashboard.style.display = "block";
+      })
+      .catch(err => msg.innerText = err.message);
+  };
+
+  onAuthStateChanged(auth, user => {
+    if (user) {
+      login.style.display = "none";
+      dashboard.style.display = "block";
+    } else {
+      login.style.display = "flex";
+      dashboard.style.display = "none";
+    }
+  });
+
+  window.logout = function () {
+    signOut(auth);
+  };
+
+  window.aadhaarLookup = function () {
+    aadhaarResult.innerText = "Fetching data...";
+    fetch(`https://api.b77bf911.workers.dev/aadhaar?id=${aadhaar.value}`)
+      .then(r => r.json())
+      .then(d => aadhaarResult.innerText = JSON.stringify(d, null, 2))
+      .catch(() => aadhaarResult.innerText = "Error fetching data");
+  };
+</script>
+
+</body>
+</html>
